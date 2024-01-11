@@ -40,4 +40,23 @@ class Bnb(Ethereum):
             auth=self.get_auth_creds(),
         ).json(parse_float=Decimal)
         return response
+    
+    def getstatus(self):
+        try:
+            response = requests.post(
+                f'http://{self.gethost()}/{self.crypto}/status',
+                auth=self.get_auth_creds(),
+            ).json(parse_float=Decimal)
+            block_ts =  response['last_block_timestamp']
+            now_ts = int(datetime.datetime.now().timestamp())
+
+            delta = abs(now_ts - block_ts)
+            block_interval = 12
+            if delta < block_interval * 10:
+                return "Synced"
+            else:
+                return "Sync In Progress (%d blocks behind)" % (delta // block_interval)
+
+        except Exception as e:
+            return "Offline"
 
